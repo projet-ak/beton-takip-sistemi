@@ -603,14 +603,14 @@ body {
         </div>
         <p class="brand-sub">
             Sahadan ofise <strong style="color:rgba(255,255,255,.8)">tek platform</strong> — beton, demir, seramik, depo, akaryakıt,
-            üretim arızaları (CRM), prekast, saha ve IT envanter takibi. QR/AI okuma, canlı stok &amp; zayiat, anlık raporlama.
+            üretim arızaları (CRM), prekast, saha, IT envanter, personel ve kamp takibi. QR/AI okuma, canlı stok &amp; zayiat, anlık raporlama.
         </p>
 
         <?php
         // Modül kartları sistemdeki modül listesinden üretilir (yöneticinin verdiği ad, gizleme ve sıra
         // dahil — modul_listesi()); yeni modül eklendiğinde login kendiliğinden güncellenir.
         $__pillAcik = [
-            'beton'     => 'QR + DataMatrix okuma, iki aşamalı onay, fatura mutabakatı, canlı zayiat',
+            'beton'     => 'QR + DataMatrix okuma, fatura mutabakatı, çift faturalama kontrolü, canlı zayiat',
             'demir'     => 'Sipariş → sevkiyat → kantar → tutanak → taşeron bakiye zinciri',
             'seramik'   => 'Giriş / çıkış, canlı stok, palet ve zayiat takibi',
             'depo'      => 'Sarf, demirbaş &amp; el aletleri — hareket defteri, zimmet, mali değer',

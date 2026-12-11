@@ -4,7 +4,7 @@
 if (PHP_SAPI !== 'cli-server') { http_response_code(404); exit; }
 // php -S yönlendiricisi: her isteğe oturum açmış kullanıcı + sabit CSRF ('tok') verir.
 // Rol 'X-Rol' başlığıyla değişir (varsayılan admin).
-$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$uri = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));   // "ERN%20Holding…" gibi boşluklu dosya adları
 $kok = $_SERVER['DOCUMENT_ROOT'];
 $f = $kok . $uri;
 if (is_dir($f)) $f = rtrim($f, '/') . '/index.php';

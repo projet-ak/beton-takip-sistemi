@@ -9,7 +9,7 @@
 require_once __DIR__ . '/includes/functions.php';
 
 // ── Canlı sayaçlar (yaklaşık, aşağı yuvarlı — detay sızdırmaz) ───────────────
-$say = ['irsaliye' => 1900, 'm3' => 18000, 'demir_ton' => 3400, 'hareket' => 4400, 'fatura' => 35];
+$say = ['irsaliye' => 4200, 'm3' => 40000, 'demir_ton' => 3400, 'hareket' => 7300, 'fatura' => 230];
 try {
     if (!file_exists(__DIR__ . '/config.php')) throw new RuntimeException('kurulumsuz');   // db.php redirect+exit yapar, try yakalayamaz
     require_once __DIR__ . '/includes/db.php';
@@ -29,6 +29,16 @@ try {
 $LOGO_TAAHHUT = 'uploads/logo/' . rawurlencode('ERN Taahhut_Logo_Beyaz.png');
 $LOGO_HOLDING = 'uploads/logo/' . rawurlencode('ERN Holding_Logo_Beyaz.png');
 $fmt0 = fn($n) => number_format((float)$n, 0, ',', '.');
+// Modül sayısı sistemin modül listesinden (MODULLER, includes/auth.php) — yeni modül eklenince sayaç kendiliğinden artar.
+// ⚠ auth.php YÜKLENMEZ: herkese açık sayfada oturum başlatır ve giriş yapmış kullanıcının hareket sayacını yeniler.
+// Sabit dosyadan okunur (yalnız satır sayılır, kod çalıştırılmaz); okunamazsa bilinen sayı kalır.
+$modulSay = 11;
+if (preg_match('/const MODULLER = \[(.*?)\n\];/s', (string)@file_get_contents(__DIR__ . '/includes/auth.php'), $__m)) {
+    $__n = preg_match_all("/^\s*'[a-z_]+'\s*=>\s*\[/m", $__m[1]);
+    if ($__n >= 9) $modulSay = $__n;
+}
+$SAYI_AD = [9 => 'Dokuz', 10 => 'On', 11 => 'On Bir', 12 => 'On İki', 13 => 'On Üç', 14 => 'On Dört', 15 => 'On Beş'];
+$modulAd = $SAYI_AD[$modulSay] ?? (string)$modulSay;
 ?>
 <!DOCTYPE html>
 <html lang="tr">
@@ -36,7 +46,7 @@ $fmt0 = fn($n) => number_format((float)$n, 0, ',', '.');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Şantiye İş Takip Sistemi — Batı Yakası Projesi | ERN Taahhüt</title>
-<meta name="description" content="ERN Taahhüt Batı Yakası Projesi dijital şantiye yönetimi: beton, demir, seramik, depo, akaryakıt, üretim arızaları (CRM), prekast, saha ve IT envanter takibi tek sistemde. QR + yapay zekâ destekli irsaliye okuma, fatura mutabakatı, canlı stok, kullanıcı bazlı yetki.">
+<meta name="description" content="ERN Taahhüt Batı Yakası Projesi dijital şantiye yönetimi: beton, demir, seramik, depo, akaryakıt, üretim arızaları (CRM), prekast, saha, IT envanter, personel ve kamp takibi tek sistemde. QR + yapay zekâ destekli irsaliye ve fatura okuma, çift faturalama kontrolü, canlı stok, kullanıcı bazlı yetki.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
@@ -152,7 +162,7 @@ h1.baslik {
     background:#e7f6f2; color:var(--ern); }
 
 /* özellikler (koyu bölüm) */
-.ozellikler { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:18px; }
+.ozellikler { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:18px; }
 .ozellik { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
     border-radius:16px; padding:22px; transition:.3s; }
 .ozellik:hover { background:rgba(255,255,255,.11); transform:translateY(-4px); }
@@ -191,7 +201,7 @@ footer .gelistirici { margin-top:8px; color:rgba(232,244,241,.4); }
     <div class="proje-rozet"><i class="bi bi-geo-alt-fill"></i> Batı Yakası Projesi — Kartal / İstanbul</div>
     <h1 class="baslik">Şantiye İş Takip Sistemi</h1>
     <p class="alt-baslik">
-        Beton dökümünden demir sevkiyatına, depo stoklarından akaryakıta, teslim sonrası arızalardan prekast hakkedişine —
+        Beton dökümünden demir sevkiyatına, depo stoklarından akaryakıta, prekast hakkedişinden personel puantajına ve kamp yerleşimine —
         <strong>tüm şantiye tek ekranda</strong>. Karekod + yapay zekâ destekli belge okuma,
         canlı stok ve otomatik mutabakat ile kağıt devri kapandı.
     </p>
@@ -214,7 +224,7 @@ footer .gelistirici { margin-top:8px; color:rgba(232,244,241,.4); }
         <div class="sayac"><div class="deger" data-hedef="<?= (int)$say['m3'] ?>" data-ek=" m³">0</div><div class="etiket">Dökülen Beton</div></div>
         <div class="sayac"><div class="deger" data-hedef="<?= (int)$say['demir_ton'] ?>" data-ek=" t">0</div><div class="etiket">Takip Edilen Demir</div></div>
         <div class="sayac"><div class="deger" data-hedef="<?= (int)$say['hareket'] ?>">0</div><div class="etiket">Depo Hareketi</div></div>
-        <div class="sayac"><div class="deger" data-hedef="9">0</div><div class="etiket">Entegre Modül</div></div>
+        <div class="sayac"><div class="deger" data-hedef="<?= (int)$modulSay ?>">0</div><div class="etiket">Entegre Modül</div></div>
     </div>
 </section>
 
@@ -222,17 +232,17 @@ footer .gelistirici { margin-top:8px; color:rgba(232,244,241,.4); }
 <section class="bolum acik" id="moduller">
     <div class="icerik">
         <div class="bolum-baslik">
-            <span class="ust">Tek Sistem · Dokuz Modül</span>
+            <span class="ust">Tek Sistem · <?= h($modulAd) ?> Modül</span>
             <h2>Şantiyenin Her Kalemi Kayıt Altında</h2>
         </div>
         <div class="moduller">
             <div class="modul"><div class="mi"><i class="bi bi-building"></i></div>
                 <h3>Beton Takip</h3>
-                <p>Hazır beton irsaliyeleri karekod + yapay zekâ ile saniyeler içinde okunur; iki aşamalı saha/teknik onayından geçer, zayiat limitleri canlı izlenir.</p>
+                <p>Hazır beton irsaliyeleri karekod + yapay zekâ ile saniyeler içinde okunur; tedarikçi faturası irsaliyelerle birebir eşleştirilir, çift faturalama yakalanır, zayiat limitleri canlı izlenir.</p>
                 <div class="etiketler"><span>QR + AI Tarama</span><span>Fatura Mutabakatı</span><span>Zayiat Takibi</span></div></div>
             <div class="modul"><div class="mi"><i class="bi bi-rulers"></i></div>
                 <h3>Demir Takip</h3>
-                <p>Sipariş → sevkiyat → kantar → taşerona teslim zinciri çap bazında; IFS talepleriyle saha girişleri otomatik mutabakatlanır, taşeron bakiyesi net görünür.</p>
+                <p>Sipariş → sevkiyat → kantar → taşerona teslim zinciri çap bazında; IFS talepleriyle saha girişleri, faturalar sevkiyatlarla otomatik mutabakatlanır, taşeron bakiyesi net görünür.</p>
                 <div class="etiketler"><span>IFS Mutabakatı</span><span>Taşeron Bakiye</span><span>İmzalı Tutanak</span></div></div>
             <div class="modul"><div class="mi"><i class="bi bi-grid-1x2"></i></div>
                 <h3>Seramik Takip</h3>
@@ -262,6 +272,14 @@ footer .gelistirici { margin-top:8px; color:rgba(232,244,241,.4); }
                 <h3>IT Envanter</h3>
                 <p>Bilgisayar, telefon, yazıcı, ağ cihazı ve yazılım lisansları tek envanterde: otomatik envanter no, kişi bazlı zimmet tutanağı, servis/arıza günlüğü, garanti ve mali değer takibi.</p>
                 <div class="etiketler"><span>Zimmet Tutanağı</span><span>Garanti Takibi</span><span>Lisanslar</span></div></div>
+            <div class="modul"><div class="mi"><i class="bi bi-person-badge"></i></div>
+                <h3>Personel Takip</h3>
+                <p>ArUco kartlarıyla personel giriş-çıkışı: şantiye girişindeki tablet kartı kameradan okur, geçiş fotoğrafla kaydedilir; içeride kim var, kim kaç saat çalıştı günlük puantajda görünür.</p>
+                <div class="etiketler"><span>Kartlı Geçiş</span><span>Kiosk</span><span>Günlük Puantaj</span></div></div>
+            <div class="modul"><div class="mi"><i class="bi bi-house-heart"></i></div>
+                <h3>Kamp Takip</h3>
+                <p>Şantiye kampının yerleşim krokisi: kim hangi yatakta, ne zamandan beri kalıyor; oda demirbaşları, nevresim/yorgan değişim takvimi, ziyaretçi defteri ve firma bazında kişi-gece icmali.</p>
+                <div class="etiketler"><span>Yatak Krokisi</span><span>Ziyaretçi Defteri</span><span>Firma İcmali</span></div></div>
             <div class="modul yakinda"><div class="mi"><i class="bi bi-phone"></i></div>
                 <h3>Mobil Uygulama <span class="rozet-yakinda">Pek Yakında</span></h3>
                 <p>iOS ve Android uygulaması: sahada karekod tarama, anlık bildirimler ve tüm modüller cebinizde.</p>
@@ -283,15 +301,17 @@ footer .gelistirici { margin-top:8px; color:rgba(232,244,241,.4); }
             <div class="ozellik"><i class="bi bi-stars"></i><h4>Yapay Zekâ Belge Okuma</h4>
                 <p>Kantar fişi ve fatura görselleri AI ile çözümlenir, ilgili irsaliyeye otomatik bağlanır — elle veri girişi en aza iner.</p></div>
             <div class="ozellik altin"><i class="bi bi-receipt-cutoff"></i><h4>Fatura Mutabakatı</h4>
-                <p>Tedarikçi faturasındaki irsaliye listesi sistemle karşılaştırılır; eksik ve mükerrer kayıtlar anında yakalanır.</p></div>
+                <p>Tedarikçi faturasındaki irsaliye listesi sistemle karşılaştırılır; eksik irsaliye, mükerrer kayıt ve aynı teslimatın iki kez faturalanması anında yakalanır.</p></div>
             <div class="ozellik"><i class="bi bi-graph-down-arrow"></i><h4>Zayiat Kontrolü</h4>
                 <p>Beton, demir ve seramikte teorik metraj ile fiili tüketim karşılaştırılır; limit aşımı kırmızı alarma döner.</p></div>
             <div class="ozellik"><i class="bi bi-file-earmark-check"></i><h4>İmzalı Evrak Arşivi</h4>
                 <p>Her teslim ERN Taahhüt logolu tutanakla belgelenir; ıslak imzalı taramalar kaydın üzerinde saklanır.</p></div>
             <div class="ozellik altin"><i class="bi bi-shield-check"></i><h4>Kurumsal Güvence</h4>
-                <p>Kullanıcı bazlı yetki matrisi (okuma · veri girişi · değiştirme · onay · rapor), iki aşamalı onay, denetim izi ve altı ayrı veritabanında günlük otomatik yedekleme.</p></div>
+                <p>Kullanıcı bazlı yetki matrisi (okuma · veri girişi · değiştirme · onay · rapor), denetim izi, her modül kendi veritabanında; günlük otomatik yedek ve bulut kopyası.</p></div>
             <div class="ozellik"><i class="bi bi-bar-chart-line"></i><h4>Tek Tık Raporlama</h4>
                 <p>Her modülde ERN Taahhüt logolu Excel ve PDF çıktıları; grafikli yönetim panelleri her an güncel.</p></div>
+            <div class="ozellik altin"><i class="bi bi-cloud-arrow-up"></i><h4>Günlük Toplu Yükleme</h4>
+                <p>E-postayla gelen günlük Excel dosyaları tek seferde bırakılır; sistem her dosyayı içeriğinden tanıyıp ilgili modüle işler.</p></div>
             <div class="ozellik"><i class="bi bi-phone"></i><h4>Sahada, Cepte</h4>
                 <p>Mobil uyumlu arayüz ve PWA desteğiyle sistem şantiyede telefondan, ofiste ekrandan aynı hızda çalışır.</p></div>
         </div>
@@ -307,7 +327,7 @@ footer .gelistirici { margin-top:8px; color:rgba(232,244,241,.4); }
         </div>
         <div class="akis">
             <div class="adim"><h4>Tara ya da Gir</h4><p>İrsaliye/fiş karekodu kameraya gösterilir veya belge fotoğrafı yüklenir — yapay zekâ alanları doldurur.</p></div>
-            <div class="adim"><h4>Onayla</h4><p>Saha şefi ve teknik ofis iki aşamada onaylar; her değişiklik denetim izinde saklanır.</p></div>
+            <div class="adim"><h4>Eşleştir</h4><p>Fatura, kantar ve Excel kayıtları otomatik karşılaştırılır; farklar ve çift faturalama işaretlenir, her değişiklik denetim izinde saklanır.</p></div>
             <div class="adim"><h4>Raporla</h4><p>Stok, zayiat, mutabakat ve mali değer raporları tek tıkla ERN Taahhüt logolu Excel/PDF olarak alınır.</p></div>
         </div>
     </div>

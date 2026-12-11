@@ -2306,7 +2306,7 @@ tabanlı, **çok modüllü** irsaliye/sevkiyat takip uygulaması.
   9 dosyanın tamamı yeniden üretilir — ikonları elle düzenleme.
   • İkon bağlantıları `header.php` (`$__rootPath` ile alt klasörlerden de doğru) · `login.php` ·
   `tanitim.php`'de. ⚠ **`site-kok/index.html` KÖK dizinde durduğu için yolları `/beton/…` MUTLAK**;
-  scratchpad `site_kok_uret.php` ile yeniden üretilirse bu blok da mutlak yola çevrilmeli.
+  `tools/site_kok_uret.php` bu bloğu da mutlak yola çevirir.
   Doğrulandı: 9 PNG + ICO geçerli (ICO 16/32/48 ayrıştırılıyor), `php -S` üzerinden hepsi HTTP 200
   doğru MIME ile, Playwright'ta sayfa ikon bağlantıları çözülüyor ve manifest'in 4 ikonu da 200
   dönüyor, başarısız istek yok.
@@ -2435,8 +2435,19 @@ tabanlı, **çok modüllü** irsaliye/sevkiyat takip uygulaması.
   QR/AI beton = GİB e-İrsaliye QR (JSON) + KGS/THBB DataMatrix (E1) + tesseract + AI.
 - **`site-kok/index.html`** — tanitim.php'nin **bağımsız statik kopyası**, `ernsaha.com.tr` KÖK dizini için
   (kullanıcı aaPanel'den elle yükler; deploy2 kapsamı dışında). PHP/DB yok: sayaçlar sabit, logo/giriş
-  bağlantıları `/beton/...` mutlak yollu. tanitim.php güncellenince kopya scratchpad `site_kok_uret.php` ile
-  üretilir (PHP blokları sabit sayaç/yol/yıl-JS ile değiştirilir; kalan `<?` varsa hata verir) — elle eşitleme yapma.
+  bağlantıları `/beton/...` mutlak yollu. tanitim.php güncellenince kopya **`php tools/site_kok_uret.php`** ile
+  üretilir (yalnız CLI; tanitim.php config.php'siz geçici klasörde çalıştırılır → varsayılan sayaçlar, canlı veri
+  sızmaz; göreli yollar `/beton/…` olur, irsaliye/hareket sayaçlarına "+" eklenir, yıl JS ile yazılır; bir dönüşüm
+  yerini bulamazsa ya da göreli yol / `<?` kalırsa iş yarıda kesilir) — elle eşitleme yapma. ⚠ Çıktıyı kullanıcı
+  aaPanel'den kök dizine elle yükler (deploy2 kapsamı dışında).
+  2026-12-11 (kullanıcı: "web sitemizi kontrol et yeni modülleri ekliyelim"): **Personel Takip** + **Kamp Takip**
+  kartları eklendi (12 kart, 3'lü ızgara); "Entegre Modül" sayacı ve "Tek Sistem · N Modül" başlığı artık
+  **`MODULLER`'den sayılır** — ⚠ auth.php YÜKLENMEZ (herkese açık sayfada oturum başlatır, giriş yapmış kullanıcının
+  hareket sayacını yeniler), sabit dosyadan regex ile sayılır; yeni modülde sayaç kendiliğinden artar ama KART
+  elle eklenir. Eski ifadeler düzeltildi: "iki aşamalı onay" (onay 2026-10-26'da kalktı; akışın 2. adımı artık
+  "Eşleştir"), "altı ayrı veritabanı" → "her modül kendi veritabanında + bulut kopyası"; fatura mutabakatına çift
+  faturalama, özelliklere **Günlük Toplu Yükleme** kartı (9 kart, 3×3). Varsayılan sayaçlar güncel ölçeğe
+  (4.200 irsaliye · 40.000 m³ · 7.300 depo hareketi). login.php açıklama satırı + beton kartı aynı düzeltmeyle.
   2026-09-08: tanitim + kök sayfa 8 modül (CRM, Prekast eklendi; demir ikonu rulers), 2026-09-09: 9. modül IT Envanter (sayaç 9, "Dokuz Modül") + dashed "Mobil Uygulama — Pek
   Yakında" kartı (`.modul.yakinda`, altın rozet), sayaç 8, Kurumsal Güvence metni yetki matrisi + 6 DB.
 - **Tanım sayfaları** (`can_manage_definitions()`): beton_siniflari, katki_listesi, pompa_turleri,
